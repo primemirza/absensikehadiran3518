@@ -39,9 +39,7 @@ function getValues(query, cb = function (res) { console.log(res); }, err = funct
   return loadClient().then(() => gapi.client.sheets.spreadsheets.values.get(query).then(cb, err));
 }
 
-function getPublicValues(query, cb = function (res) { console.log(res); }, err = function (err) { console.error(err); }) {
-  return loadClient().then(() => gapi.client.sheets.spreadsheets.values.get(query).then(cb, err));
-}
+const getPublicValues = getValues;
 
 function isSignedIn() {
   if (getCookie('guser-loggedin') === 'true') return true;

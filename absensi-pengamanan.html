@@ -10,21 +10,12 @@
 </head>
 
 <body>
-    <!-- ganti src url dengan url form anda -->
+    <!-- ganti src url dengan url form anda, dan data-redirect-url dengan url webapp anda -->
     <iframe id="gform"
 	src="https://docs.google.com/forms/d/e/1FAIpQLSddeeBbbeFMxsgewEHtpF2mtXZobsMW4KXCfJwILRpqQ9i9yw/viewform?embedded=true"
+	data-redirect-url="https://script.google.com/macros/s/AKfycbxzsTW1R7KOjfDEycTbxeuc_Ik00MC5mcxzWs3adrsOYTf2KKdjli8K3rpKYxVPX10Nmw/exec"
 	width="100%" height="700" frameborder="0" marginheight="0" marginwidth="0">Loading…</iframe>
-    <script type="text/javascript">
-        var load = 0;
-        // sesuaikan id gform dengan id yang ada pada tag iframe di atas
-        document.getElementById('gform').onload = function () {
-            load++;
-            if (load > 1) {
-                // ganti url dibawah dengan url webapp anda
-                document.location = "https://script.google.com/macros/s/AKfycbxzsTW1R7KOjfDEycTbxeuc_Ik00MC5mcxzWs3adrsOYTf2KKdjli8K3rpKYxVPX10Nmw/exec";
-
-            }
-        }
-    </script>
+    <script type="text/javascript" src="js/gform-redirect.js"></script>
 </body>
+
 </html>

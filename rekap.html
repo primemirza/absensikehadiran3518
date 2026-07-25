@@ -37,13 +37,12 @@
     <script src="https://apis.google.com/js/api.js"></script>
     <!-- easyData -->
     <script type="text/javascript" src="js/easyData-google-sheets.js"></script>
+    <script type="text/javascript" src="js/date-format.js"></script>
     <script>
       {
         {
-          const hari = ["Minggu", "Senin", "Selasa","Rabu","Kamis","Jum'at","Sabtu"];
-          const bln = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
           var cd = new Date();
-          let judul = "Hari "+hari[cd.getDay()]+" Tanggal "+cd.getDate()+" "+bln[cd.getMonth()]+" "+cd.getFullYear()+" KPU Kabupaten Nganjuk";
+          let judul = formatTanggalIndonesia(cd)+" KPU Kabupaten Nganjuk";
           $('#judul').html($('#judul').html() +" "+ judul);
           // Your API KEY
           const API_KEY = "AIzaSyBok0lyt2Jj2fLRPZ3IpCKTD-kkKdfk4Qc";
@@ -69,8 +68,7 @@
                   }
 
                   if(row[1] == "DATANG") {
-                    let ad = new Date(row[0].substr(3,2)+"/"+row[0].substr(0,2)+"/"+row[0].substr(6,4)+" "+row[0].substr(10,10));
-                    // console.log(row[0].substr(3,2)+"/"+row[0].substr(0,2)+"/"+row[0].substr(6,4)+" "+row[0].substr(10,10));
+                    let ad = parseTimestamp(row[0]);
                     let pd = new Date();
                     if(ad.getDay() == 5) {
                     
@@ -107,7 +105,7 @@
                       //   pd.setHours(15,00,00,00);
                       // }
                     }
-                    tableBody += "<td>" + pd.getHours() + ":" + ('0' + pd.getMinutes()).slice(-2) + ":" + ('0' + pd.getSeconds()).slice(-2) + "</td>"
+                    tableBody += "<td>" + formatJam(pd) + "</td>"
                   } else {
                     tableBody += "<td>-</td>";
                   }
