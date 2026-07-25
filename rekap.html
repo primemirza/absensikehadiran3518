@@ -14,6 +14,7 @@
           <div class="alert alert-warning p-2">
             Silahkan mengisi Laporan Kinerja Harian (LKH) <a href="https://forms.gle/6EDvQK4diUWAirhU8" class="alert-link">DI SINI</a> setelah selesai mengisi presensi <strong>Pulang</strong> atau <strong>Dinas Luar</strong>. Status pengisian Laporan Kinerja Harian perhari dapat dilihat pada kolom LKH.
           </div>
+          <div class="alert alert-danger d-none" id="error-box" role="alert"></div>
           <div class="card p-1 table-responsive">
             <table class="table table-striped" id="rekap">
               <thead id="table-head">
@@ -48,11 +49,33 @@
           // Your API KEY
           const API_KEY = "AIzaSyBok0lyt2Jj2fLRPZ3IpCKTD-kkKdfk4Qc";
   
+          function showError(message) {
+            const box = document.getElementById("error-box");
+            box.textContent = message;
+            box.classList.remove("d-none");
+          }
+
+          function hideError() {
+            document.getElementById("error-box").classList.add("d-none");
+          }
+
+          function formatTime(d) {
+            return d.getHours() + ":" + ('0' + d.getMinutes()).slice(-2) + ":" + ('0' + d.getSeconds()).slice(-2);
+          }
+
+          function parseArrivalDate(stamp) {
+            const d = new Date(stamp.substr(3,2)+"/"+stamp.substr(0,2)+"/"+stamp.substr(6,4)+" "+stamp.substr(10,10));
+            return isNaN(d.getTime()) ? null : d;
+          }
+
           function displayResult2(response) {
             let tableHead = "";
             let tableBody = "";
-            console.log(response.result.values)
-            response.result.values.forEach((row, index) => {
+            const values = response && response.result && response.result.values;
+            if (!Array.isArray(values)) {
+              throw new Error("Respons Google Sheets tidak berisi data yang valid");
+            }
+            values.forEach((row, index) => {
               if (index === 0) {
                 tableHead += "<tr class='bg-primary text-light'>";
                 row.forEach((val) => (tableHead += "<th class='align-top'>" + val + "</th>"));
@@ -68,9 +91,10 @@
                     tableBody += "<td><span class='badge bg-danger'>Lokasi tidak terekam</span></td>";
                   }
 
-                  if(row[1] == "DATANG") {
-                    let ad = new Date(row[0].substr(3,2)+"/"+row[0].substr(0,2)+"/"+row[0].substr(6,4)+" "+row[0].substr(10,10));
-                    // console.log(row[0].substr(3,2)+"/"+row[0].substr(0,2)+"/"+row[0].substr(6,4)+" "+row[0].substr(10,10));
+                  const ad = row[1] == "DATANG" ? parseArrivalDate(String(row[0] || "")) : null;
+                  if(row[1] == "DATANG" && ad === null) {
+                    tableBody += "<td><span class='badge bg-warning text-dark'>Waktu datang tidak valid</span></td>";
+                  } else if(ad !== null) {
                     let pd = new Date();
                     if(ad.getDay() == 5) {
                     
@@ -107,7 +131,7 @@
                       //   pd.setHours(15,00,00,00);
                       // }
                     }
-                    tableBody += "<td>" + pd.getHours() + ":" + ('0' + pd.getMinutes()).slice(-2) + ":" + ('0' + pd.getSeconds()).slice(-2) + "</td>"
+                    tableBody += "<td>" + formatTime(pd) + "</td>"
                   } else {
                     tableBody += "<td>-</td>";
                   }
@@ -115,20 +139,26 @@
                 }
               }
             });
-            console.log(tableBody);
             document.getElementById("table-head").innerHTML = tableHead;
             document.getElementById("table-body").innerHTML = tableBody;
+            hideError();
           }
   
           function loadData() {
             // Spreadsheet ID
             const spreadsheetId = "1bTeScfwfaUIYsk-eAiAZ5wCf5sn4XgSLPjuKhVGQSHc";
             const range = "Sheet1!A:E";
-            getPublicValues({ spreadsheetId, range }, displayResult2);
+            return getPublicValues({ spreadsheetId, range }, displayResult2).catch((e) => {
+              console.error(e);
+              document.getElementById("table-body").innerHTML = "";
+              showError("Gagal memuat data rekap presensi: " + e.message + ". Silahkan muat ulang halaman.");
+            });
           }
   
           window.addEventListener("load", (e) => {
-            initOAuthClient({ apiKey: API_KEY });
+            initOAuthClient({ apiKey: API_KEY }).catch(() => {
+              showError("Gagal menghubungkan ke Google Sheets. Periksa koneksi internet anda lalu muat ulang halaman.");
+            });
           });
   
           document.addEventListener("gapi-loaded", (e) => {

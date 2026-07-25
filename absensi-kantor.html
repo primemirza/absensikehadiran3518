@@ -10,6 +10,10 @@
 </head>
 
 <body>
+    <div id="gform-error" style="display:none;font-family:sans-serif;padding:1rem;color:#842029;background:#f8d7da;border:1px solid #f5c2c7;border-radius:.25rem;margin:1rem">
+        Formulir absensi gagal dimuat. Periksa koneksi internet anda lalu muat ulang halaman, atau buka formulir
+        <a href="https://docs.google.com/forms/d/e/1FAIpQLSc5yVH2vrC3UIZqTqi1RrOmBk59pw8grqfyRBsnhPQ-h58tXA/viewform">di sini</a>.
+    </div>
     <!-- ganti src url dengan url form anda -->
     <iframe id="gform"
 	src="https://docs.google.com/forms/d/e/1FAIpQLSc5yVH2vrC3UIZqTqi1RrOmBk59pw8grqfyRBsnhPQ-h58tXA/viewform?embedded=true"
@@ -17,7 +21,15 @@
     <script type="text/javascript">
         var load = 0;
         // sesuaikan id gform dengan id yang ada pada tag iframe di atas
-        document.getElementById('gform').onload = function () {
+        var gform = document.getElementById('gform');
+        if (!gform) {
+            throw new Error("Elemen iframe #gform tidak ditemukan");
+        }
+        function showFormError() {
+            document.getElementById('gform-error').style.display = 'block';
+        }
+        gform.onerror = showFormError;
+        gform.onload = function () {
             load++;
             if (load > 1) {
                 // ganti url dibawah dengan url webapp anda
@@ -25,6 +37,9 @@
 
             }
         }
+        window.addEventListener('load', function () {
+            if (load === 0) showFormError();
+        });
     </script>
 </body>
 
